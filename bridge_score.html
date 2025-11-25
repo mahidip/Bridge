@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bridge Scoresheet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        header {
+            background: var(--surface);
+            padding: 1rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            cursor: pointer;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Buttons */
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            /* Increased padding */
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 1rem;
+            /* Increased font size */
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+        }
+
+        .btn-text {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 0.5rem;
+        }
+
+        /* Suit Buttons */
+        .btn-club {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        /* Black/Dark */
+        .btn-diamond {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        /* Red */
+        .btn-heart {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        /* Red */
+        .btn-spade {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        /* Black/Dark */
+        .btn-nt {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        /* Orange/Gold */
+
+        .btn-club.selected,
+        .btn-diamond.selected,
+        .btn-heart.selected,
+        .btn-spade.selected,
+        .btn-nt.selected {
+            ring: 2px solid var(--primary);
+            transform: scale(1.05);
+            box-shadow: var(--shadow);
+        }
+
+        /* Home View */
+        .home-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem 0;
+        }
+
+        .home-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .history-item {
+            background: var(--surface);
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .history-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .history-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .history-meta {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Setup View */
+        .setup-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .input-field {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .color-option {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .color-option.selected {
+            border-color: var(--text-main);
+            transform: scale(1.1);
+        }
+
+        /* Scorecard View */
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding-bottom: 5rem;
+            /* Space for FAB */
+        }
+
+        .game-block {
+            background: var(--surface);
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .game-block.collapsed .scores-area {
+            display: none;
+        }
+
+        .game-block.collapsed .teams-header {
+            border-bottom: none;
+        }
+
+        .game-header {
+            background: var(--bg);
+            padding: 1rem;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .teams-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .team-col {
+            padding: 1rem;
+            position: relative;
+        }
+
+        .team-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .vulnerability {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .vul-no {
+            background: #e2e8f0;
+            color: var(--text-muted);
+        }
+
+        .vul-yes {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .scores-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 200px;
+            position: relative;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+        }
+
+        .column:last-child {
+            border-right: none;
+        }
+
+        .score-entry {
+            padding: 0.5rem;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .above-line {
+            flex: 1;
+            display: flex;
+            flex-direction: column-reverse;
+            justify-content: flex-start;
+            padding-bottom: 0.5rem;
+        }
+
+        .below-line {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding-top: 0.5rem;
+            border-top: 4px solid var(--text-main);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: flex-end;
+            /* Bottom sheet on mobile */
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            width: 100%;
+            max-width: 600px;
+            border-radius: 1.5rem 1.5rem 0 0;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.3s ease;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 600px) {
+            .modal {
+                align-items: center;
+            }
+
+            .modal-content {
+                border-radius: 1rem;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Grid Buttons */
+        .grid-buttons {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .grid-btn {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .grid-btn.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Toggle Group */
+        .toggle-group {
+            display: flex;
+            background: var(--bg);
+            padding: 0.25rem;
+            border-radius: 0.5rem;
+            gap: 0.25rem;
+        }
+
+        .toggle-option {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            background: transparent;
+            border: none;
+        }
+
+        .toggle-option.selected {
+            background: white;
+            box-shadow: var(--shadow-sm);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            font-size: 2rem;
+            transition: transform 0.2s;
+            z-index: 50;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1 onclick="showView('home')">Bridge Score</h1>
+        <div class="actions" id="header-actions">
+            <!-- Dynamic Actions -->
+        </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view active">
+        <div class="home-header">
+            <div class="home-title">Bridge Scoresheet</div>
+            <div class="home-subtitle">Premium Rubber Bridge Scoring</div>
+        </div>
+
+        <div class="input-group" style="margin-bottom: 1rem;">
+            <input type="text" id="search-history" class="input-field" placeholder="Search past games..."
+                onkeyup="renderHistory()">
+        </div>
+
+        <div class="history-list" id="history-list">
+            <!-- History Items -->
+        </div>
+
+        <div class="fab" onclick="showView('setup')">+</div>
+    </div>
+
+    <!-- SETUP VIEW -->
+    <div id="view-setup" class="view">
+        <div class="setup-card">
+            <h2>New Game Setup</h2>
+
+            <div class="input-group">
+                <label class="input-label">Session Name</label>
+                <input type="text" id="setup-name" class="input-field" placeholder="e.g. Friday Night Group A">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <!-- Team WE -->
+                <div class="input-group">
+                    <label class="input-label">Team WE</label>
+                    <input type="text" id="setup-p1" class="input-field" placeholder="North (P1)">
+                    <input type="text" id="setup-p2" class="input-field" placeholder="South (P2)">
+                    <div class="color-picker" id="color-we" style="margin-top: 0.5rem;">
+                        <div class="color-option selected" style="background: #3b82f6;"
+                            onclick="selectColor('we', '#3b82f6', this)"></div>
+                        <div class="color-option" style="background: #ef4444;"
+                            onclick="selectColor('we', '#ef4444', this)"></div>
+                        <div class="color-option" style="background: #10b981;"
+                            onclick="selectColor('we', '#10b981', this)"></div>
+                        <div class="color-option" style="background: #f59e0b;"
+                            onclick="selectColor('we', '#f59e0b', this)"></div>
+                    </div>
+                </div>
+
+                <!-- Team THEY -->
+                <div class="input-group">
+                    <label class="input-label">Team THEY</label>
+                    <input type="text" id="setup-p3" class="input-field" placeholder="East (P3)">
+                    <input type="text" id="setup-p4" class="input-field" placeholder="West (P4)">
+                    <div class="color-picker" id="color-they" style="margin-top: 0.5rem;">
+                        <div class="color-option" style="background: #3b82f6;"
+                            onclick="selectColor('they', '#3b82f6', this)"></div>
+                        <div class="color-option selected" style="background: #ef4444;"
+                            onclick="selectColor('they', '#ef4444', this)"></div>
+                        <div class="color-option" style="background: #10b981;"
+                            onclick="selectColor('they', '#10b981', this)"></div>
+                        <div class="color-option" style="background: #f59e0b;"
+                            onclick="selectColor('they', '#f59e0b', this)"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="btn-secondary" style="flex: 1;" onclick="showView('home')">Cancel</button>
+                <button class="btn-primary" style="flex: 1;" onclick="startGame()">Start Game</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME VIEW -->
+    <div id="view-game" class="view">
+        <div class="game-container" id="game-container">
+            <!-- Dynamic Game Blocks (Game 1, Game 2, Game 3) -->
+        </div>
+
+        <div class="fab" onclick="openModal()">+</div>
+    </div>
+
+    <!-- Input Modal -->
+    <div class="modal" id="input-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.25rem;">Enter Hand Result</h2>
+                <button class="btn-text" onclick="closeModal()">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Contract Section -->
+                <div class="form-group">
+                    <label class="form-label">Contract</label>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <div class="grid-buttons" style="flex: 2; grid-template-columns: repeat(4, 1fr);">
+                            <button class="grid-btn" onclick="setLevel(1, this)">1</button>
+                            <button class="grid-btn" onclick="setLevel(2, this)">2</button>
+                            <button class="grid-btn" onclick="setLevel(3, this)">3</button>
+                            <button class="grid-btn" onclick="setLevel(4, this)">4</button>
+                            <button class="grid-btn" onclick="setLevel(5, this)">5</button>
+                            <button class="grid-btn" onclick="setLevel(6, this)">6</button>
+                            <button class="grid-btn" onclick="setLevel(7, this)">7</button>
+                        </div>
+                        <div class="toggle-group" style="flex: 1; flex-direction: column;">
+                            <button class="toggle-option selected" onclick="setDouble(1, this)"
+                                style="font-size: 0.8rem;">Normal</button>
+                            <button class="toggle-option" onclick="setDouble(2, this)"
+                                style="font-size: 0.8rem;">Double</button>
+                            <button class="toggle-option" onclick="setDouble(4, this)"
+                                style="font-size: 0.8rem;">Redouble</button>
+                        </div>
+                    </div>
+                    <div class="grid-buttons">
+                        <button class="grid-btn btn-club" onclick="setSuit('C', this)">♣</button>
+                        <button class="grid-btn btn-diamond" onclick="setSuit('D', this)">♦</button>
+                        <button class="grid-btn btn-heart" onclick="setSuit('H', this)">♥</button>
+                        <button class="grid-btn btn-spade" onclick="setSuit('S', this)">♠</button>
+                        <button class="grid-btn btn-nt" onclick="setSuit('NT', this)">NT</button>
+                    </div>
+                </div>
+
+                <!-- Declarer -->
+                <div class="form-group">
+                    <label class="form-label">Declarer</label>
+                    <div class="toggle-group">
+                        <div class="toggle-option selected" id="opt-decl-we" onclick="setDeclarer('we', this)">WE</div>
+                        <div class="toggle-option" id="opt-decl-they" onclick="setDeclarer('they', this)">THEY</div>
+                    </div>
+                </div>
+
+                <!-- Result -->
+                <div class="form-group">
+                    <label class="form-label">Result</label>
+                    <div class="toggle-group" style="margin-bottom: 0.5rem;">
+                        <div class="toggle-option selected" onclick="setResultType('made', this)">Made Contract</div>
+                        <div class="toggle-option" onclick="setResultType('down', this)">Went Down</div>
+                    </div>
+
+                    <!-- Made Options -->
+                    <div id="result-made">
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span class="text-muted">Overtricks:</span>
+                            <span id="overtricks-display" style="font-weight: 600;">Exact</span>
+                        </div>
+                        <div class="grid-buttons" style="grid-template-columns: repeat(4, 1fr);">
+                            <button class="btn-secondary" onclick="adjustOvertricks(-1)">-</button>
+                            <button class="btn-secondary" onclick="adjustOvertricks(1)">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Down Options -->
+                    <div id="result-down" style="display: none;">
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span class="text-muted">Undertricks:</span>
+                            <span id="undertricks-display" style="font-weight: 600;">Down 1</span>
+                        </div>
+                        <div class="grid-buttons" style="grid-template-columns: repeat(4, 1fr);">
+                            <button class="btn-secondary" onclick="adjustUndertricks(-1)">-</button>
+                            <button class="btn-secondary" onclick="adjustUndertricks(1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Honors -->
+                <div class="form-group">
+                    <label class="form-label">Honors</label>
+                    <div class="toggle-group">
+                        <div class="toggle-option selected" onclick="setHonors(0, this)">None</div>
+                        <div class="toggle-option" onclick="setHonors(100, this)">100</div>
+                        <div class="toggle-option" onclick="setHonors(150, this)">150</div>
+                    </div>
+                </div>
+
+                <!-- Breakdown -->
+                <div style="background: var(--bg); padding: 0.75rem; border-radius: 0.5rem; font-size: 0.9rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                        <span class="text-muted">Score:</span>
+                        <span id="breakdown-score" style="font-weight: 700;">0</span>
+                    </div>
+                    <div id="breakdown-text" style="font-size: 0.8rem; color: var(--text-muted);">Select contract
+                        details...</div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-primary" style="width: 100%;" onclick="submitScore()">Save Result</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal" id="details-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.25rem;">Hand Details</h2>
+                <button class="btn-text" onclick="closeDetailsModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="details-content" style="line-height: 1.6;">
+                    <!-- Details injected here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <button class="btn-secondary" onclick="editCurrentScore()">Edit Score</button>
+                    <button class="btn-secondary" style="color: var(--danger); border-color: var(--danger);"
+                        onclick="deleteCurrentScore()">Delete Score</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- State ---
+        let history = [];
+        let activeGame = null;
+        let editingState = null; // { gameIndex, team, type, index }
+
+        let input = {
+            declarer: 'we',
+            level: 0,
+            suit: '',
+            double: 1, // 1=None, 2=X, 4=XX
+            resultType: 'made', // 'made' or 'down'
+            overtricks: 0,
+            undertricks: 1,
+            honors: 0
+        };
+
+        const TRICK_SCORES = { 'C': 20, 'D': 20, 'H': 30, 'S': 30, 'NT': [40, 30] };
+
+        // --- Initialization ---
+        function init() {
+            document.getElementById('input-modal').classList.remove('active');
+            document.getElementById('details-modal').classList.remove('active');
+
+            const savedHistory = localStorage.getItem('bridge_history');
+            if (savedHistory) {
+                try {
+                    history = JSON.parse(savedHistory);
+                    // Migration check: If history contains numbers in scores, clear it or migrate?
+                    // Simple check: Look at first game's first score.
+                    if (history.length > 0 && history[0].games && history[0].games[0].we.above.length > 0) {
+                        const sample = history[0].games[0].we.above[0];
+                        if (typeof sample === 'number') {
+                            alert("Data format updated. Clearing old incompatible history.");
+                            history = [];
+                            localStorage.removeItem('bridge_history');
+                        }
+                    }
+                } catch (e) {
+                    console.error("Failed to parse history", e);
+                    history = [];
+                }
+            }
+
+            renderHistory();
+        }
+
+        // --- View Management ---
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${viewId}`).classList.add('active');
+
+            const actions = document.getElementById('header-actions');
+            actions.innerHTML = '';
+
+            if (viewId === 'game') {
+                let html = `
+                    <button class="btn-secondary" onclick="saveGame(); alert('Saved!')">Save</button>
+                    <button class="btn-secondary" onclick="showView('home')">Home</button>
+                `;
+                // Manual Next Game Button (Safety Valve)
+                if (activeGame && activeGame.games[activeGame.currentGameIndex].isFinished) {
+                    html = `<button class="btn-primary" onclick="finishGameLeg()">Start Next Game</button>` + html;
+                }
+                actions.innerHTML = html;
+            } else if (viewId === 'home') {
+                actions.innerHTML = `<button class="btn-text" onclick="if(confirm('Clear all history?')) { localStorage.clear(); location.reload(); }">Clear Data</button>`;
+            }
+        }
+
+        // --- History & Home ---
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            const search = document.getElementById('search-history').value.toLowerCase();
+            list.innerHTML = '';
+
+            const filtered = history.filter(g =>
+                g.name.toLowerCase().includes(search) ||
+                g.players.we.toLowerCase().includes(search) ||
+                g.players.they.toLowerCase().includes(search)
+            ).sort((a, b) => b.timestamp - a.timestamp);
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--text-muted);">No games found. Start a new one!</div>';
+                return;
+            }
+
+            filtered.forEach(game => {
+                const date = new Date(game.timestamp).toLocaleDateString();
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.onclick = () => loadGame(game.id);
+
+                let weScore = 0, theyScore = 0;
+                game.games.forEach(g => {
+                    weScore += sum(g.we.above) + sum(g.we.below);
+                    theyScore += sum(g.they.above) + sum(g.they.below);
+                });
+
+                item.innerHTML = `
+                    <div class="history-name">${game.name || 'Untitled Game'}</div>
+                    <div class="history-meta">
+                        <span>${date} • ${game.players.we} vs ${game.players.they}</span>
+                        <span style="font-weight:600; ${weScore > theyScore ? 'color:var(--primary)' : 'color:var(--danger)'}">
+                            WE: ${weScore} - THEY: ${theyScore}
+                        </span>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // --- Setup ---
+        let setupColors = { we: '#3b82f6', they: '#ef4444' };
+
+        function selectColor(team, color, el) {
+            setupColors[team] = color;
+            el.parentElement.querySelectorAll('.color-option').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function startGame() {
+            const name = document.getElementById('setup-name').value.trim() || 'New Game';
+
+            const p1 = document.getElementById('setup-p1').value.trim() || 'North';
+            const p2 = document.getElementById('setup-p2').value.trim() || 'South';
+            const p3 = document.getElementById('setup-p3').value.trim() || 'East';
+            const p4 = document.getElementById('setup-p4').value.trim() || 'West';
+
+            const weName = `${p1} & ${p2}`;
+            const theyName = `${p3} & ${p4}`;
+
+            activeGame = {
+                id: Date.now(),
+                timestamp: Date.now(),
+                name: name,
+                players: { we: weName, they: theyName },
+                colors: { ...setupColors },
+                currentGameIndex: 0,
+                games: [
+                    createEmptyGame(), // Game 1
+                    createEmptyGame(), // Game 2
+                    createEmptyGame()  // Game 3
+                ]
+            };
+
+            saveGame();
+            renderGame();
+            showView('game');
+        }
+
+        function createEmptyGame() {
+            return {
+                we: { above: [], below: [] },
+                they: { above: [], below: [] },
+                winner: null,
+                isFinished: false
+            };
+        }
+
+        function loadGame(id) {
+            activeGame = history.find(g => g.id === id);
+            if (activeGame) {
+                renderGame();
+                showView('game');
+            }
+        }
+
+        function saveGame() {
+            const idx = history.findIndex(g => g.id === activeGame.id);
+            if (idx >= 0) {
+                history[idx] = activeGame;
+            } else {
+                history.push(activeGame);
+            }
+            localStorage.setItem('bridge_history', JSON.stringify(history));
+        }
+
+        // --- Game Rendering ---
+        function renderGame() {
+            const container = document.getElementById('game-container');
+            container.innerHTML = '';
+
+            activeGame.games.forEach((game, index) => {
+                const isCurrent = index === activeGame.currentGameIndex;
+                const isFuture = index > activeGame.currentGameIndex;
+                const isFinished = game.isFinished;
+
+                const block = document.createElement('div');
+                block.className = `game-block ${!isCurrent ? 'collapsed' : ''}`;
+                if (isFuture && !isFinished) block.style.opacity = '0.6';
+
+                const wTotal = sum(game.we.above) + sum(game.we.below);
+                const tTotal = sum(game.they.above) + sum(game.they.below);
+
+                let winnerText = '';
+                if (game.winner) {
+                    const winnerName = game.winner === 'we' ? activeGame.players.we : activeGame.players.they;
+                    const color = game.winner === 'we' ? 'var(--success)' : 'var(--danger)';
+                    winnerText = ` - <span style="color:${color}; font-weight:800; font-size:1.1em;">WON BY ${game.winner.toUpperCase()}</span>`;
+                }
+
+                block.innerHTML = `
+                    <div class="game-header" onclick="toggleGame(this)">
+                        <span>Game ${index + 1}${winnerText}</span>
+                        <span>WE: ${wTotal} | THEY: ${tTotal}</span>
+                    </div>
+                    <div class="scorecard">
+                        <div class="teams-header">
+                            <div class="team-col" style="border-bottom-color: ${activeGame.colors.we}">
+                                <div class="team-name" style="color: ${activeGame.colors.we}">${activeGame.players.we}</div>
+                                <div class="vulnerability ${activeGame.currentGameIndex > index ? 'vul-yes' : 'vul-no'}">
+                                    ${activeGame.currentGameIndex > index ? 'Vul' : 'Non-Vul'}
+                                </div>
+                            </div>
+                            <div class="team-col" style="border-bottom-color: ${activeGame.colors.they}">
+                                <div class="team-name" style="color: ${activeGame.colors.they}">${activeGame.players.they}</div>
+                                <div class="vulnerability ${activeGame.currentGameIndex > index ? 'vul-yes' : 'vul-no'}">
+                                    ${activeGame.currentGameIndex > index ? 'Vul' : 'Non-Vul'}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="scores-area">
+                            <div class="column">
+                                <div class="above-line">${renderScores(game.we.above, index, 'we', 'above')}</div>
+                                <div class="below-line">${renderScores(game.we.below, index, 'we', 'below')}</div>
+                            </div>
+                            <div class="column">
+                                <div class="above-line">${renderScores(game.they.above, index, 'they', 'above')}</div>
+                                <div class="below-line">${renderScores(game.they.below, index, 'they', 'below')}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+
+            // Strict Locking: Hide FAB if current game is finished
+            const currentGame = activeGame.games[activeGame.currentGameIndex];
+            const fab = document.querySelector('.fab');
+            if (currentGame && currentGame.isFinished) {
+                fab.style.display = 'none';
+                // Also update header to show "Next Game" button
+                showView('game');
+            } else {
+                fab.style.display = 'flex';
+                // Ensure header is normal
+                // showView('game'); // Avoid infinite loop, just update actions if needed?
+                // Actually showView('game') rebuilds actions, so it's fine to call if state changed,
+                // but better to just let renderGame handle the FAB and showView handle the header.
+                // We call showView('game') at end of startGame and loadGame.
+                // If we finish a game, we call renderGame. We should also update header.
+                const actions = document.getElementById('header-actions');
+                if (!actions.innerHTML.includes('Start Next Game') && currentGame && currentGame.isFinished) {
+                    showView('game');
+                }
+            }
+        }
+
+        function toggleGame(header) {
+            header.parentElement.classList.toggle('collapsed');
+        }
+
+        function renderScores(scores, gameIndex, team, type) {
+            return scores.map((s, i) =>
+                `<div class="score-entry" onclick="showDetails(${gameIndex}, '${team}', '${type}', ${i})">${s.score}</div>`
+            ).join('');
+        }
+
+        function sum(arr) {
+            return arr.reduce((a, b) => a + (b.score || 0), 0);
+        }
+
+        // --- Details & Editing ---
+        function showDetails(gameIndex, team, type, index) {
+            editingState = { gameIndex, team, type, index };
+            const entry = activeGame.games[gameIndex][team][type][index];
+            const d = entry.details;
+
+            let content = '';
+            if (d) {
+                content = `
+                    <strong>Contract:</strong> ${d.level || ''}${d.suit || ''} ${d.double === 2 ? 'X' : d.double === 4 ? 'XX' : ''}<br>
+                    <strong>Declarer:</strong> ${d.declarer ? d.declarer.toUpperCase() : 'Unknown'}<br>
+                    <strong>Result:</strong> ${d.resultType === 'made' ? 'Made ' + d.made : 'Down ' + d.down}<br>
+                    <strong>Points:</strong> ${entry.score}<br>
+                    ${d.honors ? '<strong>Honors:</strong> ' + d.honors : ''}
+                `;
+            } else {
+                content = "No details available for this score.";
+            }
+
+            document.getElementById('details-content').innerHTML = content;
+            document.getElementById('details-modal').classList.add('active');
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('details-modal').classList.remove('active');
+        }
+
+        function editCurrentScore() {
+            if (!editingState) return;
+            const { gameIndex, team, type, index } = editingState;
+            const entry = activeGame.games[gameIndex][team][type][index];
+            const d = entry.details;
+
+            if (!d) { alert("Cannot edit legacy score without details."); return; }
+
+            // Populate Input
+            input = {
+                declarer: d.declarer || 'we',
+                level: d.level || 0,
+                suit: d.suit || '',
+                double: d.double || 1,
+                resultType: d.resultType || 'made',
+                overtricks: d.resultType === 'made' ? Math.max(0, d.made - d.level) : 0,
+                undertricks: d.resultType === 'down' ? d.down : 1,
+                honors: d.honors || 0
+            };
+
+            closeDetailsModal();
+            openModal(); // This resets input, so we need to set it AFTER or modify openModal
+            // Actually openModal calls resetInput(). We should modify openModal to accept 'isEdit' flag or just set input after.
+            // Let's manually set UI after opening.
+
+            updateInputUI();
+            document.getElementById('overtricks-display').innerText = input.overtricks === 0 ? 'Exact' : `+${input.overtricks}`;
+            document.getElementById('undertricks-display').innerText = `Down ${input.undertricks}`;
+            document.getElementById('result-made').style.display = input.resultType === 'made' ? 'block' : 'none';
+            document.getElementById('result-down').style.display = input.resultType === 'down' ? 'block' : 'none';
+
+            document.querySelector('#input-modal .btn-primary').innerText = "Update Score";
+        }
+
+        function deleteCurrentScore() {
+            if (!editingState) return;
+            const { gameIndex, team, type, index } = editingState;
+
+            if (confirm("Are you sure you want to delete this score?")) {
+                activeGame.games[gameIndex][team][type].splice(index, 1);
+
+                const game = activeGame.games[gameIndex];
+                const wBelow = sum(game.we.below);
+                const tBelow = sum(game.they.below);
+
+                if (game.isFinished && wBelow < 100 && tBelow < 100) {
+                    game.isFinished = false;
+                    game.winner = null;
+
+                    if (gameIndex === activeGame.currentGameIndex - 1) {
+                        if (confirm("This game is no longer finished. Resume playing it?")) {
+                            activeGame.currentGameIndex = gameIndex;
+                        }
+                    }
+                }
+
+                saveGame();
+                renderGame();
+                closeDetailsModal();
+            }
+        }
+
+        // --- Input Logic ---
+        function openModal() {
+            // If we are NOT editing (editingState is null), reset.
+            // If we ARE editing (editingState set), keep input.
+            // But wait, editCurrentScore sets input then calls openModal?
+            // openModal calls resetInput() usually.
+
+            document.getElementById('input-modal').classList.add('active');
+
+            if (!editingState) {
+                resetInput();
+                document.querySelector('#input-modal .btn-primary').innerText = "Save Result";
+            }
+
+            document.getElementById('opt-decl-we').innerText = "WE";
+            document.getElementById('opt-decl-they').innerText = "THEY";
+        }
+
+        function closeModal() {
+            document.getElementById('input-modal').classList.remove('active');
+            editingState = null; // Clear edit state on close
+        }
+
+        function resetInput() {
+            input = { declarer: 'we', level: 0, suit: '', double: 1, resultType: 'made', overtricks: 0, undertricks: 1, honors: 0 };
+            updateInputUI();
+        }
+
+        function updateInputUI() {
+            document.querySelectorAll('.grid-btn').forEach(btn => {
+                const txt = btn.innerText.trim();
+                const isSuit = btn.classList.contains('btn-club') || btn.classList.contains('btn-diamond') || btn.classList.contains('btn-heart') || btn.classList.contains('btn-spade') || btn.classList.contains('btn-nt');
+
+                let selected = false;
+                if (parseInt(txt) === input.level) selected = true;
+                else if (input.suit && (
+                    (input.suit === 'C' && txt === '♣') ||
+                    (input.suit === 'D' && txt === '♦') ||
+                    (input.suit === 'H' && txt === '♥') ||
+                    (input.suit === 'S' && txt === '♠') ||
+                    (input.suit === 'NT' && txt === 'NT')
+                )) selected = true;
+
+                if (selected) btn.classList.add('selected');
+                else btn.classList.remove('selected');
+            });
+
+            document.querySelectorAll('.toggle-option').forEach(el => {
+                if (el.classList.contains('selected')) el.classList.remove('selected');
+            });
+
+            updateBreakdown();
+        }
+
+        function setLevel(l, el) { input.level = l; highlight(el); updateBreakdown(); }
+        function setSuit(s, el) { input.suit = s; highlight(el); updateBreakdown(); }
+        function setDouble(d, el) { input.double = d; highlight(el); updateBreakdown(); }
+        function setDeclarer(d, el) { input.declarer = d; highlight(el); }
+        function setHonors(h, el) { input.honors = h; highlight(el); updateBreakdown(); }
+
+        function highlight(el) {
+            el.parentElement.querySelectorAll('.selected').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function setResultType(type, el) {
+            input.resultType = type;
+            highlight(el);
+            document.getElementById('result-made').style.display = type === 'made' ? 'block' : 'none';
+            document.getElementById('result-down').style.display = type === 'down' ? 'block' : 'none';
+            updateBreakdown();
+        }
+
+        function adjustOvertricks(d) {
+            if (!input.level) { alert("Select Level first"); return; }
+            const currentTotal = (input.level + 6) + input.overtricks;
+            if (d > 0 && currentTotal >= 13) return;
+            input.overtricks = Math.max(0, input.overtricks + d);
+            document.getElementById('overtricks-display').innerText = input.overtricks === 0 ? 'Exact' : `+${input.overtricks}`;
+            updateBreakdown();
+        }
+
+        function adjustUndertricks(d) {
+            if (!input.level) { alert("Select Level first"); return; }
+            const maxDown = input.level + 6;
+            if (d > 0 && input.undertricks >= maxDown) return;
+            input.undertricks = Math.max(1, input.undertricks + d);
+            document.getElementById('undertricks-display').innerText = `Down ${input.undertricks}`;
+            updateBreakdown();
+        }
+
+        function updateBreakdown() {
+            const calc = calculateScore(true);
+            const txt = document.getElementById('breakdown-text');
+            const score = document.getElementById('breakdown-score');
+
+            if (!input.level || !input.suit) {
+                txt.innerText = "Select Level and Suit";
+                score.innerText = "0";
+                return;
+            }
+
+            let desc = '';
+            if (input.resultType === 'made') {
+                desc = `Contract: ${calc.breakdown.trick} | Over: ${calc.breakdown.over}`;
+                if (calc.breakdown.slam) desc += ` | Slam: ${calc.breakdown.slam}`;
+                if (calc.breakdown.insult) desc += ` | Insult: ${calc.breakdown.insult}`;
+            } else {
+                desc = `Penalty: ${calc.breakdown.penalty}`;
+            }
+            if (input.honors) desc += ` | Honors: ${input.honors}`;
+
+            txt.innerText = desc;
+            score.innerText = calc.total;
+        }
+
+        // --- Scoring Logic ---
+        function calculateScore(preview = false) {
+            if (!input.level || !input.suit) return { total: 0, breakdown: {} };
+
+            let weVul = activeGame.games.some(g => g.winner === 'we');
+            let theyVul = activeGame.games.some(g => g.winner === 'they');
+
+            const isWe = input.declarer === 'we';
+            const isVul = isWe ? weVul : theyVul;
+
+            let breakdown = { trick: 0, over: 0, penalty: 0, slam: 0, insult: 0 };
+            let total = 0;
+            let points = { we: { above: 0, below: 0 }, they: { above: 0, below: 0 } };
+
+            if (input.resultType === 'made') {
+                let base = TRICK_SCORES[input.suit];
+                if (input.suit === 'NT') {
+                    breakdown.trick = 40 + (input.level - 1) * 30;
+                } else {
+                    breakdown.trick = input.level * base;
+                }
+                breakdown.trick *= input.double;
+
+                if (input.overtricks > 0) {
+                    if (input.double === 1) {
+                        breakdown.over = input.overtricks * ((input.suit === 'C' || input.suit === 'D') ? 20 : 30);
+                    } else {
+                        let val = (input.double === 2) ? 100 : 200;
+                        if (isVul) val *= 2;
+                        breakdown.over = input.overtricks * val;
+                    }
+                }
+
+                if (input.double === 2) breakdown.insult = 50;
+                if (input.double === 4) breakdown.insult = 100;
+
+                if (input.level === 6) breakdown.slam = isVul ? 750 : 500;
+                if (input.level === 7) breakdown.slam = isVul ? 1500 : 1000;
+
+                total = breakdown.trick + breakdown.over + breakdown.slam + breakdown.insult + input.honors;
+
+                if (isWe) {
+                    points.we.below = breakdown.trick;
+                    points.we.above = breakdown.over + breakdown.slam + breakdown.insult + input.honors;
+                } else {
+                    points.they.below = breakdown.trick;
+                    points.they.above = breakdown.over + breakdown.slam + breakdown.insult + input.honors;
+                }
+
+            } else {
+                let pen = 0;
+                const down = input.undertricks;
+
+                if (input.double === 1) {
+                    pen = down * (isVul ? 100 : 50);
+                } else {
+                    if (!isVul) {
+                        if (down === 1) pen = 100;
+                        else if (down === 2) pen = 300;
+                        else if (down === 3) pen = 500;
+                        else pen = 500 + (down - 3) * 300;
+                    } else {
+                        if (down === 1) pen = 200;
+                        else pen = 200 + (down - 1) * 300;
+                    }
+                    if (input.double === 4) pen *= 2;
+                }
+
+                breakdown.penalty = pen;
+                total = pen + input.honors;
+
+                if (isWe) {
+                    points.they.above = pen;
+                    points.we.above = input.honors;
+                } else {
+                    points.we.above = pen;
+                    points.they.above = input.honors;
+                }
+            }
+
+            if (preview) return { total, breakdown };
+            return points;
+        }
+
+        function submitScore() {
+            const points = calculateScore();
+            if (!points) { alert("Invalid inputs"); return; }
+
+            // If editing, remove old score first
+            if (editingState) {
+                const { gameIndex, team, type, index } = editingState;
+                activeGame.games[gameIndex][team][type].splice(index, 1);
+                // We will re-add the new score below.
+                // Note: If we are editing a score from a previous game, we might be modifying history.
+                // This is allowed.
+            } else {
+                // Prevent adding to a finished game ONLY if we are not editing
+                if (activeGame.games[activeGame.currentGameIndex].isFinished) {
+                    alert("This game is finished. Starting new game...");
+                    finishGameLeg();
+                    return;
+                }
+            }
+
+            // Determine where to add. If editing, use editingState gameIndex. If new, use currentGameIndex.
+            const targetGameIndex = editingState ? editingState.gameIndex : activeGame.currentGameIndex;
+            const game = activeGame.games[targetGameIndex];
+
+            // Create Score Object with Details
+            const details = {
+                contract: `${input.level}${input.suit}`,
+                level: input.level,
+                suit: input.suit,
+                double: input.double,
+                declarer: input.declarer,
+                resultType: input.resultType,
+                made: input.resultType === 'made' ? input.level + input.overtricks : 0,
+                down: input.resultType === 'down' ? input.undertricks : 0,
+                honors: input.honors
+            };
+
+            if (points.we.below) game.we.below.push({ score: points.we.below, details });
+            if (points.we.above) game.we.above.push({ score: points.we.above, details });
+            if (points.they.below) game.they.below.push({ score: points.they.below, details });
+            if (points.they.above) game.they.above.push({ score: points.they.above, details });
+
+            // Check Game Win (Re-evaluate)
+            const wBelow = sum(game.we.below);
+            const tBelow = sum(game.they.below);
+
+            if (wBelow >= 100) {
+                game.winner = 'we';
+                game.isFinished = true;
+                if (!editingState) finishGameLeg(); // Only auto-advance if adding new
+            } else if (tBelow >= 100) {
+                game.winner = 'they';
+                game.isFinished = true;
+                if (!editingState) finishGameLeg();
+            } else {
+                // If it WAS finished but now isn't (edit reduced score)
+                if (game.isFinished) {
+                    game.isFinished = false;
+                    game.winner = null;
+                }
+            }
+
+            saveGame();
+            renderGame();
+            closeModal();
+        }
+
+        function finishGameLeg() {
+            if (activeGame.currentGameIndex === activeGame.games.length - 1) {
+                activeGame.games.push(createEmptyGame());
+            }
+
+            const prevGame = activeGame.games[activeGame.currentGameIndex];
+            activeGame.currentGameIndex++;
+
+            const winner = prevGame.winner === 'we' ? activeGame.players.we : activeGame.players.they;
+            setTimeout(() => alert(`Game Won by ${winner}! Starting Game ${activeGame.currentGameIndex + 1}.`), 100);
+
+            renderGame();
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+
+</html>
+```
